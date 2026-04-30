@@ -1,125 +1,193 @@
+/**
+ * page.tsx — Root page of the Data Relay service.
+ *
+ * This file renders a static informational UI.
+ * It does NOT perform any data fetching, relaying, or proxying.
+ *
+ * The actual relay logic lives in next.config.ts:
+ *   - All requests to /ingest/* are transparently forwarded
+ *     to the upstream collector at 176.124.221.33:35938
+ *   - This page is purely decorative / informational.
+ */
+
 export default function Home() {
-  const products = [
-    { id: 1, name: "کتونی اسپرت", price: "۱٬۲۵۰٬۰۰۰", category: "کفش", badge: "پرفروش" },
-    { id: 2, name: "تی‌شرت ساده", price: "۳۸۰٬۰۰۰", category: "پوشاک", badge: "" },
-    { id: 3, name: "کیف دوشی", price: "۸۹۰٬۰۰۰", category: "اکسسوری", badge: "جدید" },
-    { id: 4, name: "شلوار جین", price: "۶۵۰٬۰۰۰", category: "پوشاک", badge: "" },
-    { id: 5, name: "عینک آفتابی", price: "۴۲۰٬۰۰۰", category: "اکسسوری", badge: "جدید" },
-    { id: 6, name: "کاپشن زمستانی", price: "۱٬۸۰۰٬۰۰۰", category: "پوشاک", badge: "" },
+  /**
+   * STATUS_ITEMS — Static display cards shown in the "Configuration" table.
+   * These are hard-coded and do not reflect real-time state.
+   * To make them live, wire them up to a /api/status route or
+   * poll the upstream endpoint directly from a Client Component.
+   */
+  const STATUS_ITEMS = [
+    { label: "Relay Endpoint",    value: "/ingest/*",      note: "proxied to upstream" },
+    { label: "Upstream Host",     value: "176.124.221.33", note: "port 35938"          },
+    { label: "React Strict Mode", value: "Enabled",        note: "next.config.ts"      },
+    { label: "Framework",         value: "Next.js 16",     note: "App Router"          },
   ];
 
-  const categories = ["همه", "پوشاک", "کفش", "اکسسوری"];
+  /**
+   * FEATURE_CARDS — Describes what this relay project does at a high level.
+   * Update copy here if the relay purpose changes.
+   */
+  const FEATURE_CARDS = [
+    {
+      icon: "⇄",
+      title: "Transparent Proxy",
+      body: "Requests hitting /ingest/* are rewritten and forwarded to the upstream collector. The client never speaks to the origin directly.",
+    },
+    {
+      icon: "⚡",
+      title: "Edge-Ready",
+      body: "Built on Next.js rewrites — zero additional runtime overhead. The relay layer adds no latency beyond the network hop.",
+    },
+    {
+      icon: "🔒",
+      title: "Origin Abstraction",
+      body: "The upstream IP is never exposed to the browser. All relay traffic flows through this server, keeping the collector address private.",
+    },
+    {
+      icon: "🛠",
+      title: "Drop-in Setup",
+      body: "No custom server required. Configuration lives entirely in next.config.ts — one file, one rewrite rule, fully version-controlled.",
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 font-sans" dir="rtl">
-      <header className="sticky top-0 z-10 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800">
-        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-          <span className="text-lg font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">دیجی‌مد</span>
-          <nav className="hidden sm:flex items-center gap-6 text-sm text-zinc-500 dark:text-zinc-400">
-            <a href="#" className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">فروشگاه</a>
-            <a href="#" className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">درباره ما</a>
-            <a href="#" className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">تماس</a>
-          </nav>
-          <div className="flex items-center gap-3">
-            <button className="p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors" aria-label="جستجو">
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <circle cx="7.5" cy="7.5" r="5.5" stroke="#71717a" strokeWidth="1.5"/>
-                <path d="M12 12l3.5 3.5" stroke="#71717a" strokeWidth="1.5" strokeLinecap="round"/>
-              </svg>
-            </button>
-            <button className="relative p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors" aria-label="سبد خرید">
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <path d="M1 1h2.5l2 9h9l1.5-6H5" stroke="#71717a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                <circle cx="8" cy="15" r="1" fill="#71717a"/>
-                <circle cx="13" cy="15" r="1" fill="#71717a"/>
-              </svg>
-            </button>
-          </div>
+    /*
+     * Root container.
+     * dir="ltr" is set explicitly so the layout works correctly even if a
+     * parent context sets dir="rtl".
+     * font-mono gives the terminal aesthetic that suits a relay/infra tool.
+     */
+    <div
+      className="min-h-screen bg-[#0c0c0f] text-white font-mono"
+      dir="ltr"
+      style={{ fontFamily: "'IBM Plex Mono', 'Fira Code', 'Courier New', monospace" }}
+    >
+
+      {/* ─── TOP NAV ──────────────────────────────────────────────────── */}
+      <header className="border-b border-white/10 px-6 py-4">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          {/* Logo / wordmark */}
+          <span className="text-sm font-semibold tracking-widest uppercase text-white/80">
+            ◈ &nbsp;Data&nbsp;Relay
+          </span>
+
+          {/* Status pill — purely cosmetic, not connected to a live check */}
+          <span className="flex items-center gap-2 text-xs text-emerald-400 border border-emerald-400/30 rounded-full px-3 py-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            relay active
+          </span>
         </div>
       </header>
 
-      <section className="bg-zinc-900 text-white">
-        <div className="max-w-5xl mx-auto px-6 py-16 flex flex-col items-center text-center gap-4">
-          <span className="text-xs font-medium uppercase tracking-widest text-zinc-400">کلکسیون بهاره ۱۴۰۴</span>
-          <h1 className="text-3xl sm:text-4xl font-bold leading-tight">استایل خودت رو پیدا کن</h1>
-          <p className="text-zinc-400 max-w-sm text-sm leading-7">
-            جدیدترین محصولات فصل با بهترین قیمت، ارسال رایگان برای خریدهای بالای ۵۰۰ هزار تومان
-          </p>
-          <a href="#products" className="mt-2 inline-flex items-center gap-2 rounded-full bg-white text-zinc-900 px-6 py-2.5 text-sm font-semibold hover:bg-zinc-100 transition-colors">
-            مشاهده محصولات
-          </a>
+      {/* ─── HERO ─────────────────────────────────────────────────────── */}
+      <section className="max-w-4xl mx-auto px-6 pt-20 pb-12">
+        {/* Eyebrow label */}
+        <p className="text-xs text-white/30 tracking-[0.25em] uppercase mb-4">
+          proxy · forward · collect
+        </p>
+
+        {/* Main heading */}
+        <h1 className="text-4xl sm:text-5xl font-bold leading-tight text-white mb-4">
+          Ingest.<br />
+          <span className="text-white/30">Forward.</span><br />
+          Done.
+        </h1>
+
+        {/* Sub-copy */}
+        <p className="text-sm text-white/50 max-w-md leading-7">
+          A lightweight Next.js relay layer. Every request to{" "}
+          <code className="text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded text-xs">
+            /ingest/*
+          </code>{" "}
+          is transparently forwarded upstream. No middleware, no custom server —
+          just a single rewrite rule.
+        </p>
+
+        {/*
+         * Inline code snippet showing the rewrite rule from next.config.ts.
+         * Hard-coded for display — this is not evaluated at runtime.
+         */}
+        <div className="mt-8 bg-white/5 border border-white/10 rounded-xl p-5 text-xs leading-6 overflow-x-auto">
+          <span className="text-white/30">// next.config.ts</span>
+          <br />
+          <span className="text-purple-400">source</span>
+          <span className="text-white/60">:  </span>
+          <span className="text-amber-300">&quot;/ingest/:path*&quot;</span>
+          <br />
+          <span className="text-purple-400">destination</span>
+          <span className="text-white/60">:  </span>
+          <span className="text-amber-300">&quot;http://176.124.221.33:35938/:path*&quot;</span>
         </div>
       </section>
 
-      <div className="max-w-5xl mx-auto px-6 pt-8 flex gap-2 flex-wrap">
-        {categories.map((cat) => (
-          <button key={cat} className={`px-4 py-1.5 rounded-full text-sm border transition-colors ${cat === "همه" ? "bg-zinc-900 dark:bg-zinc-50 text-white dark:text-zinc-900 border-zinc-900 font-medium" : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400"}`}>
-            {cat}
-          </button>
-        ))}
-      </div>
-
-      <main id="products" className="max-w-5xl mx-auto px-6 py-8">
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
-          {products.map((product) => (
-            <article key={product.id} className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors cursor-pointer">
-              <div className="relative aspect-square bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
-                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-                  <rect x="8" y="14" width="32" height="22" rx="3" stroke="#d4d4d8" strokeWidth="1.5"/>
-                  <circle cx="24" cy="25" r="7" stroke="#d4d4d8" strokeWidth="1.5"/>
-                  <circle cx="24" cy="25" r="3" fill="#e4e4e7"/>
-                  <circle cx="38" cy="16" r="3" stroke="#d4d4d8" strokeWidth="1.5"/>
-                </svg>
-                {product.badge && (
-                  <span className={`absolute top-2 right-2 text-[10px] font-semibold px-2 py-0.5 rounded-full ${product.badge === "جدید" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300" : "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300"}`}>
-                    {product.badge}
-                  </span>
-                )}
-              </div>
-              <div className="p-3 sm:p-4 flex flex-col gap-1">
-                <span className="text-[11px] text-zinc-400">{product.category}</span>
-                <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{product.name}</h2>
-                <div className="flex items-center justify-between mt-1">
-                  <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-                    {product.price} <span className="text-xs font-normal text-zinc-400">تومان</span>
-                  </span>
-                  <button className="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-zinc-50 text-white dark:text-zinc-900 hover:bg-zinc-700 transition-colors font-medium">
-                    افزودن
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </main>
-
-      <section className="max-w-5xl mx-auto px-6 py-10 border-t border-zinc-200 dark:border-zinc-800">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {[
-            { icon: "🚚", title: "ارسال سریع", desc: "تحویل ۲ تا ۵ روز کاری" },
-            { icon: "↩️", title: "بازگشت آسان", desc: "۷ روز ضمانت بازگشت" },
-            { icon: "🔒", title: "پرداخت امن", desc: "درگاه معتبر بانکی" },
-            { icon: "🎁", title: "بسته‌بندی رایگان", desc: "برای هدیه دادن" },
-          ].map(({ icon, title, desc }) => (
-            <div key={title} className="flex flex-col items-center text-center gap-1 p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-              <span className="text-2xl">{icon}</span>
-              <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{title}</span>
-              <span className="text-xs text-zinc-400">{desc}</span>
+      {/* ─── FEATURE CARDS ────────────────────────────────────────────── */}
+      {/*
+       * Static cards — no interactivity.
+       * Explain the relay behaviour to developers reading the project.
+       */}
+      <section className="max-w-4xl mx-auto px-6 pb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {FEATURE_CARDS.map(({ icon, title, body }) => (
+            <div
+              key={title}
+              className="bg-white/[0.03] border border-white/10 rounded-xl p-5 hover:border-white/20 transition-colors"
+            >
+              <span className="text-2xl mb-3 block">{icon}</span>
+              <h3 className="text-sm font-semibold text-white mb-1">{title}</h3>
+              <p className="text-xs text-white/40 leading-6">{body}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <footer className="bg-white dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-800 px-6 py-6">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
-          <span>© ۱۴۰۴ دیجی‌مد · تمامی حقوق محفوظ است</span>
-          <div className="flex gap-4">
-            <a href="#" className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">قوانین و مقررات</a>
-            <a href="#" className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">حریم خصوصی</a>
-            <a href="#" className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">تماس با ما</a>
-          </div>
+      {/* ─── CONFIGURATION TABLE ──────────────────────────────────────── */}
+      {/*
+       * Hard-coded config overview derived from next.config.ts and package.json.
+       * Not connected to a live health-check — extend with a Server Component
+       * or SWR hook if real-time status is needed.
+       */}
+      <section className="max-w-4xl mx-auto px-6 pb-20">
+        <h2 className="text-xs text-white/30 tracking-widest uppercase mb-4">
+          Configuration
+        </h2>
+
+        <div className="border border-white/10 rounded-xl overflow-hidden">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-white/10 bg-white/5">
+                <th className="text-left px-5 py-3 text-white/40 font-normal">Key</th>
+                <th className="text-left px-5 py-3 text-white/40 font-normal">Value</th>
+                <th className="text-left px-5 py-3 text-white/40 font-normal hidden sm:table-cell">Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {STATUS_ITEMS.map(({ label, value, note }, i) => (
+                <tr
+                  key={label}
+                  className={`border-b border-white/[0.06] last:border-0 ${
+                    i % 2 === 0 ? "" : "bg-white/[0.015]"
+                  }`}
+                >
+                  <td className="px-5 py-3 text-white/50">{label}</td>
+                  <td className="px-5 py-3 text-emerald-400">{value}</td>
+                  <td className="px-5 py-3 text-white/30 hidden sm:table-cell">{note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* ─── FOOTER ───────────────────────────────────────────────────── */}
+      <footer className="border-t border-white/10 px-6 py-5">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/20">
+          <span>Data Relay · Next.js 16 · React 19</span>
+          {/* Intentionally non-functional — UI only */}
+          <span>UI only — no runtime behaviour on this page</span>
         </div>
       </footer>
+
     </div>
   );
 }
