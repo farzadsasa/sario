@@ -1,14 +1,6 @@
-# Data Relay
+# Maison Offre — Next.js Storefront
 
-A lightweight Next.js proxy layer that transparently forwards requests to an upstream collector.
-
-## How it works
-
-Any request to `/ingest/*` is rewritten and forwarded to the upstream host defined in `next.config.ts`. The browser never communicates with the origin directly — all relay traffic flows through this Next.js server.
-
-```
-Client  →  /ingest/<path>  →  Next.js rewrite  →  176.124.221.33:35938/<path>
-```
+A contemporary fashion storefront built with Next.js 16, React 19, and Tailwind CSS v4.
 
 ## Getting Started
 
@@ -17,31 +9,19 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see the informational UI.
+Open [http://localhost:3000](http://localhost:3000) to view the store.
 
 ## Project structure
 
 ```
-data-relay/
 ├── app/
 │   ├── layout.tsx       # Root HTML shell, fonts, global CSS
-│   ├── page.tsx         # Static informational UI (no runtime behaviour)
+│   ├── page.tsx         # Storefront home page
 │   └── globals.css      # Tailwind v4 + CSS custom properties
 ├── public/              # Static assets
-├── next.config.ts       # Rewrite rule — the actual relay logic lives here
-├── postcss.config.mjs   # Tailwind v4 PostCSS plugin
-└── eslint.config.mjs    # ESLint flat config (v9)
-```
-
-## Relay configuration
-
-Edit the `rewrites()` block in `next.config.ts` to change the upstream target:
-
-```ts
-{
-  source: "/ingest/:path*",
-  destination: "http://<your-upstream>:<port>/:path*",
-}
+├── next.config.ts       # Next.js config (includes relay rewrite)
+├── postcss.config.mjs
+└── eslint.config.mjs
 ```
 
 ## Tech stack
